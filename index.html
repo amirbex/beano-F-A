@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحلیل جامع منو کافه | ۱۴۰۴-۱۴۰۵</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+        body {
+            background: linear-gradient(145deg, #f7f2ec 0%, #eae1d8 100%);
+            font-family: 'Montserrat', 'Segoe UI', Tahoma, sans-serif;
+            padding: 24px 16px;
+            color: #1e2a3a;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.93);
+            backdrop-filter: blur(12px);
+            border-radius: 60px 60px 44px 44px;
+            box-shadow: 0 35px 70px -20px rgba(0,0,0,0.28);
+            padding: 30px 34px 48px;
+            border: 1px solid rgba(255,255,255,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            right: -30%;
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle at 70% 20%, rgba(182,139,107,0.06) 0%, transparent 70%);
+            pointer-events: none;
+            border-radius: 50%;
+        }
+        h1, h2, h3, h4 { font-weight: 800; letter-spacing: -0.03em; }
+        .slide {
+            background: white;
+            border-radius: 42px;
+            padding: 30px 36px;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.04);
+            border: 1px solid #f0e9e2;
+            transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            z-index: 1;
+        }
+        .slide:hover {
+            box-shadow: 0 16px 48px rgba(0,0,0,0.08);
+            transform: translateY(-3px);
+        }
+        .slide-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            border-bottom: 3px solid #f5eee8;
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .slide-header i {
+            font-size: 2.4rem;
+            color: #b68b6b;
+            background: linear-gradient(145deg, #f6efe9, #ede4dc);
+            padding: 14px 18px;
+            border-radius: 20px;
+            box-shadow: 0 4px 14px rgba(182,139,107,0.12);
+            transition: 0.3s;
+        }
+        .slide-header i:hover { transform: rotate(-5deg) scale(1.05); }
+        .slide-header h2 {
+            font-size: 2rem;
+            color: #2c3e4e;
+            background: linear-gradient(135deg, #2c3e4e, #4a5a6a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .badge {
+            background: linear-gradient(145deg, #d9c6b5, #cbb6a5);
+            color: #3d2c1e;
+            padding: 6px 22px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            margin-right: auto;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            box-shadow: 0 2px 8px rgba(182,139,107,0.15);
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 18px;
+            margin: 18px 0 12px;
+        }
+        .kpi-card {
+            background: linear-gradient(145deg, #faf7f4, #f4eee8);
+            padding: 20px 16px;
+            border-radius: 32px;
+            text-align: center;
+            border: 1px solid #e7dfd8;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #b68b6b, #d4b8a0, #b68b6b);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .kpi-card:hover::after { opacity: 1; }
+        .kpi-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.05); }
+        .kpi-number { font-size: 2.4rem; font-weight: 900; color: #3d2c1e; line-height: 1.1; }
+        .kpi-label { font-size: 0.85rem; color: #6b5b4e; margin-top: 6px; font-weight: 600; }
+        .kpi-sub { font-size: 0.7rem; color: #9a8a7a; margin-top: 2px; font-weight: 500; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+        @media (max-width: 850px) { .two-col, .three-col { grid-template-columns: 1fr; } }
+        .chart-wrapper {
+            background: linear-gradient(145deg, #fcfaf8, #f6f1ec);
+            border-radius: 30px;
+            padding: 20px 20px 12px;
+            border: 1px solid #ece4dc;
+            transition: 0.3s;
+        }
+        .chart-wrapper:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        .chart-container { position: relative; height: 250px; }
+        .bcg-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px 24px;
+            padding: 16px 0;
+        }
+        .bcg-quadrant {
+            border-radius: 32px;
+            padding: 20px 24px;
+            min-width: 160px;
+            flex: 1 1 160px;
+            text-align: center;
+            border: 2px solid #dfd3c9;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .bcg-quadrant:hover { transform: scale(1.03) translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,0.06); }
+        .bcg-quadrant h4 { font-size: 1.15rem; margin-bottom: 4px; color: #1e2a3a; }
+        .bcg-quadrant p { color: #4d3e30; font-weight: 600; font-size: 0.85rem; }
+        .bcg-quadrant small { color: #897b6d; font-size: 0.7rem; font-weight: 500; }
+        .bcg-star { background: linear-gradient(145deg, #e8f5ee, #d4e8de); border-color: #9bc0ab; }
+        .bcg-cash { background: linear-gradient(145deg, #dce8f0, #c8d8e4); border-color: #8db2cc; }
+        .bcg-question { background: linear-gradient(145deg, #f8ede4, #f0dfd0); border-color: #dbb79b; }
+        .bcg-dog { background: linear-gradient(145deg, #f2ece6, #e6ddd4); border-color: #cbb6a8; }
+
+        .product-list {
+            max-height: 280px;
+            overflow-y: auto;
+            padding-left: 4px;
+        }
+        .product-list::-webkit-scrollbar { width: 5px; }
+        .product-list::-webkit-scrollbar-track { background: #f0e9e2; border-radius: 10px; }
+        .product-list::-webkit-scrollbar-thumb { background: #b68b6b; border-radius: 10px; }
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 14px;
+            border-bottom: 1px solid #f0e8e0;
+            font-size: 0.85rem;
+            border-radius: 8px;
+            transition: 0.15s;
+        }
+        .product-item:hover { background: #f8f3ef; }
+        .product-item span:first-child { font-weight: 600; }
+        .growth { color: #1e7e34; font-weight: 700; }
+        .decline { color: #b13e3e; font-weight: 700; }
+        .highlight-green { background: linear-gradient(145deg, #eaf7ed, #ddf0e2); border-radius: 18px; padding: 16px 20px; border: 1px solid #b8d9c4; }
+        .highlight-red { background: linear-gradient(145deg, #fdeaea, #f8d8d8); border-radius: 18px; padding: 16px 20px; border: 1px solid #ecc8c8; }
+        .highlight-gold { background: linear-gradient(145deg, #fdf6e8, #f8edd6); border-radius: 18px; padding: 16px 20px; border: 1px solid #e8d5a3; }
+        .insight-box {
+            background: linear-gradient(145deg, #f6f0ea, #efe7df);
+            padding: 16px 24px;
+            border-radius: 30px;
+            margin-top: 18px;
+            border-right: 6px solid #b68b6b;
+            font-weight: 500;
+        }
+        .insight-box i { color: #b68b6b; margin-left: 10px; }
+        .menu-card {
+            background: linear-gradient(145deg, #faf6f2, #f2ebe4);
+            border-radius: 24px;
+            padding: 18px 22px;
+            border: 1px solid #e0d6cc;
+            margin-bottom: 14px;
+            transition: 0.3s;
+        }
+        .menu-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        .menu-card h4 { color: #b68b6b; margin-bottom: 8px; font-size: 1.05rem; }
+        .menu-card ul { list-style: none; padding: 4px 0; }
+        .menu-card ul li {
+            padding: 5px 0;
+            border-bottom: 1px dashed #ece2d8;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .menu-card ul li:last-child { border: none; }
+        .tag {
+            display: inline-block;
+            padding: 2px 14px;
+            border-radius: 30px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-right: 6px;
+        }
+        .tag-success { background: #d4edda; color: #155724; }
+        .tag-danger { background: #f8d7da; color: #721c24; }
+        .tag-warning { background: #fff3cd; color: #856404; }
+        .tag-info { background: #d1ecf1; color: #0c5460; }
+        .tag-gold { background: #fcf3da; color: #856404; }
+        .tag-purple { background: #e8d5f5; color: #5c2d7a; }
+        .footer-note {
+            text-align: center;
+            margin-top: 44px;
+            color: #7f6e5d;
+            font-size: 0.85rem;
+            border-top: 1px solid #e0d6cc;
+            padding-top: 24px;
+            font-weight: 500;
+        }
+        .page-indicator {
+            text-align: center;
+            margin-bottom: 24px;
+            font-size: 0.8rem;
+            color: #9a8a7a;
+        }
+        .page-indicator span {
+            background: linear-gradient(145deg, #d9c6b5, #cbb6a5);
+            padding: 6px 28px;
+            border-radius: 30px;
+            color: #3d2c1e;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .price-badge { font-family: monospace; font-weight: 700; color: #b68b6b; font-size: 0.8rem; }
+        .stat-row { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-top: 10px; }
+        .stat-row .stat-item { font-size: 0.9rem; font-weight: 500; }
+        .stat-row .stat-item strong { color: #2c3e4e; }
+        .intro-text { font-size: 1.05rem; line-height: 2rem; color: #2b3b4a; font-weight: 400; }
+        .intro-text strong { color: #1e2a3a; font-weight: 700; }
+        .removed-tag {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            background: #f8d7da;
+            color: #721c24;
+            margin-right: 6px;
+        }
+        .active-tag {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            background: #d4edda;
+            color: #155724;
+            margin-right: 6px;
+        }
+
+        /* بهبود استایل رنگ‌بندی */
+        .slide-header i {
+            background: linear-gradient(145deg, #f6efe9, #e8ddd4);
+            color: #a67c5a;
+        }
+        .badge {
+            background: linear-gradient(145deg, #c9b4a3, #b89f8c);
+            color: #2c1f16;
+        }
+        .kpi-card {
+            background: linear-gradient(145deg, #faf7f4, #f0e9e2);
+            border-color: #ddd2c8;
+        }
+        .kpi-number {
+            color: #3d2c1e;
+        }
+        .kpi-label {
+            color: #5a4a3a;
+        }
+        .insight-box {
+            background: linear-gradient(145deg, #f0e8e0, #e8ddd4);
+            border-right-color: #a67c5a;
+        }
+        .insight-box i {
+            color: #a67c5a;
+        }
+        .menu-card {
+            background: linear-gradient(145deg, #faf6f2, #f0e9e2);
+            border-color: #d5c8bc;
+        }
+        .menu-card h4 {
+            color: #a67c5a;
+        }
+        .highlight-gold {
+            background: linear-gradient(145deg, #fdf6e8, #f8edd6);
+            border-color: #d4b896;
+        }
+        .highlight-red {
+            background: linear-gradient(145deg, #fdeaea, #f8d8d8);
+            border-color: #e8b8b8;
+        }
+        .highlight-green {
+            background: linear-gradient(145deg, #eaf7ed, #ddf0e2);
+            border-color: #a8c8b4;
+        }
+        .bcg-star { background: linear-gradient(145deg, #e8f5ee, #c8e0d4); border-color: #8ab8a0; }
+        .bcg-cash { background: linear-gradient(145deg, #dce8f0, #c0d4e4); border-color: #78a0c0; }
+        .bcg-question { background: linear-gradient(145deg, #f8ede4, #f0dfd0); border-color: #d4b89c; }
+        .bcg-dog { background: linear-gradient(145deg, #f2ece6, #e6ddd4); border-color: #c8b8ac; }
+        .tag-gold { background: #fcf3da; color: #7a5a2a; }
+        .tag-success { background: #d4edda; color: #1a6a2a; }
+        .tag-warning { background: #fff3cd; color: #7a5a0a; }
+        .tag-info { background: #d1ecf1; color: #0a5a6a; }
+        .tag-danger { background: #f8d7da; color: #7a1a1a; }
+        .tag-purple { background: #e8d5f5; color: #4a1a6a; }
+        .product-item {
+            border-bottom-color: #f0e8e0;
+        }
+        .product-item:hover {
+            background: #f5eee8;
+        }
+        .product-list::-webkit-scrollbar-thumb {
+            background: #a67c5a;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 18px 14px 30px; border-radius: 30px; }
+            .slide { padding: 20px 16px; border-radius: 28px; }
+            .slide-header h2 { font-size: 1.4rem; }
+            .slide-header i { font-size: 1.8rem; padding: 10px 14px; }
+            .kpi-number { font-size: 1.8rem; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .two-col, .three-col { grid-template-columns: 1fr; gap: 16px; }
+            .chart-container { height: 180px; }
+            .badge { font-size: 0.6rem; padding: 4px 14px; }
+            .page-indicator span { font-size: 0.7rem; padding: 4px 16px; }
+            .menu-card { padding: 14px 16px; }
+            .bcg-quadrant { min-width: 120px; padding: 14px 16px; }
+            .insight-box { padding: 12px 16px; font-size: 0.9rem; }
+        }
+        @media (min-width: 601px) and (max-width: 1024px) {
+            .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+            .two-col { grid-template-columns: 1fr 1fr; }
+            .three-col { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="page-indicator"><span>📊 گزارش تحلیلی جامع منو · ۱۴۰۴-۱۴۰۵</span></div>
+
+    <!-- ========== اسلاید 1: مقدمه ========== -->
+    <div class="slide" id="intro">
+        <div class="slide-header">
+            <i class="fas fa-chart-pie"></i>
+            <h2>مقدمه و توضیحات کلان</h2>
+            <span class="badge">طرح بهینه‌سازی منو</span>
+        </div>
+        <p class="intro-text">
+            این گزارش با هدف <strong>بررسی فروش ۹ ماهه</strong> (برج ۳ تا ۹ سال ۱۴۰۴ و اردیبهشت-خرداد ۱۴۰۵) تهیه شده است.
+            محورهای اصلی تحلیل شامل: <strong>شناسایی حوضچه طلایی</strong> (محصولات پایدار)، <strong>تحلیل کشش قیمتی</strong>،
+            <strong>بررسی چرخه عمر محصولات</strong>، <strong>رفتار فصلی</strong> و <strong>ماتریس BCG پویا</strong> می‌باشد.
+            در نهایت، <strong>کاندیداهای حذف</strong> بر اساس داده‌های خرداد ۱۴۰۵ معرفی شده و <strong>منوی پیشنهادی</strong>
+            با آیتم‌های جدید ارائه می‌گردد.
+        </p>
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-number">۹</div><div class="kpi-label">ماه تحلیل</div><div class="kpi-sub">برج ۳ تا ۹ (۱۴۰۴) + ۲ ماه (۱۴۰۵)</div></div>
+            <div class="kpi-card"><div class="kpi-number">۲۵۰+</div><div class="kpi-label">آیتم منو</div><div class="kpi-sub">بررسی شده</div></div>
+            <div class="kpi-card"><div class="kpi-number">۶۷٪</div><div class="kpi-label">سهم نوشیدنی‌ها</div><div class="kpi-sub">از کل فروش</div></div>
+            <div class="kpi-card"><div class="kpi-number">۳۳٪</div><div class="kpi-label">سهم غذا و دسر</div><div class="kpi-sub">از کل فروش</div></div>
+            <div class="kpi-card"><div class="kpi-number">۱.۲۸M</div><div class="kpi-label">میانگین قیمت ۱۴۰۴</div><div class="kpi-sub">ریال</div></div>
+            <div class="kpi-card"><div class="kpi-number">۲.۶۸M</div><div class="kpi-label">میانگین قیمت ۱۴۰۵</div><div class="kpi-sub">ریال (+۱۰۹٪)</div></div>
+        </div>
+        <div class="insight-box">
+            <i class="fas fa-lightbulb"></i>
+            <strong>نکته کلیدی:</strong> میانگین قیمت هر قلم از ۱.۲۸ میلیون ریال در برج ۳ به ۲.۶۸ میلیون ریال در خرداد ۱۴۰۵ رسیده است (<strong>افزایش ۱۰۹٪</strong>) که نشان‌دهنده <strong>شیفت سبد محصولات</strong> به سمت اقلام با ارزش‌افزوده بالاتر است.
+        </div>
+    </div>
+
+    <!-- ========== اسلاید 2: نمای کلان فروش ========== -->
+    <div class="slide" id="macro">
+        <div class="slide-header">
+            <i class="fas fa-chart-bar"></i>
+            <h2>نمای کلان فروش (Macro View)</h2>
+            <span class="badge">تفکیک ماهانه</span>
+        </div>
+        <div class="two-col">
+            <div class="chart-wrapper">
+                <h3 style="text-align:center;font-weight:700;font-size:0.95rem;color:#2c3e4e;margin-bottom:6px;">ارزش فروش ماهانه (میلیارد ریال)</h3>
+                <div class="chart-container">
+                    <canvas id="monthlyValueChart"></canvas>
+                </div>
+                <p style="text-align:center;font-size:0.7rem;color:#6b5b4e;margin-top:4px;font-weight:500;">برج ۳ تا ۹ (۱۴۰۴) و اردیبهشت-خرداد (۱۴۰۵)</p>
+            </div>
+            <div class="chart-wrapper">
+                <h3 style="text-align:center;font-weight:700;font-size:0.95rem;color:#2c3e4e;margin-bottom:6px;">تعداد اقلام فروش ماهانه</h3>
+                <div class="chart-container">
+                    <canvas id="monthlyQtyChart"></canvas>
+                </div>
+                <p style="text-align:center;font-size:0.7rem;color:#6b5b4e;margin-top:4px;font-weight:500;">برج ۳ تا ۹ (۱۴۰۴) و اردیبهشت-خرداد (۱۴۰۵)</p>
+            </div>
+        </div>
+        <div class="stat-row">
+            <div class="stat-item"><strong>🔺 پرفروش‌ترین ماه:</strong> خرداد ۱۴۰۵ (۳۰.۲۲ میلیارد ریال)</div>
+            <div class="stat-item"><strong>🔻 کم‌فروش‌ترین ماه:</strong> برج ۴ (۱۰.۲۵ میلیارد ریال)</div>
+            <div class="stat-item"><strong>📈 رشد کلی:</strong> +۱۹۵٪ از برج ۴ تا خرداد ۱۴۰۵</div>
+        </div>
+        <div class="insight-box" style="margin-top:14px;">
+            <i class="fas fa-arrow-trend-up" style="color:#1e7e34;"></i>
+            <strong>روند صعودی:</strong> فروش از برج ۴ تا خرداد ۱۴۰۵ رشد ۱۹۵٪ داشته و در خرداد ۱۴۰۵ به اوج خود رسیده است.
+        </div>
+    </div>
+
+    <!-- ========== اسلاید 3: تحلیل دسته‌بندی ========== -->
+    <div class="slide" id="category">
+        <div class="slide-header">
+            <i class="fas fa-tags"></i>
+            <h2>تحلیل دسته‌بندی منو</h2>
+            <span class="badge">بر اساس فروش</span>
+        </div>
+        <div class="two-col">
+            <div class="chart-wrapper">
+                <h3 style="text-align:center;font-weight:700;font-size:0.95rem;color:#2c3e4e;margin-bottom:6px;">سهم از تعداد فروش</h3>
+                <div class="chart-container">
+                    <canvas id="categoryQtyChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <h3 style="text-align:center;font-weight:700;font-size:0.95rem;color:#2c3e4e;margin-bottom:6px;">سهم از ارزش فروش</h3>
+                <div class="chart-container">
+                    <canvas id="categoryValueChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="kpi-grid" style="margin-top:12px;">
+            <div class="kpi-card"><div class="kpi-number">۴۲٪</div><div class="kpi-label">نوشیدنی‌های گرم</div><div class="kpi-sub">بیشترین سهم</div></div>
+            <div class="kpi-card"><div class="kpi-number">۳۱٪</div><div class="kpi-label">نوشیدنی‌های سرد</div><div class="kpi-sub">رشد فصلی</div></div>
+            <div class="kpi-card"><div class="kpi-number">۱۸٪</div><div class="kpi-label">کیک و شیرینی</div><div class="kpi-sub">ارزش‌افزوده بالا</div></div>
+            <div class="kpi-card"><div class="kpi-number">۹٪</div><div class="kpi-label">غذا و ساندویچ</div><div class="kpi-sub">در حال کاهش</div></div>
+        </div>
+        <div class="insight-box">
+            <i class="fas fa-chart-pie"></i>
+            <strong>تغییر سبد:</strong> سهم نوشیدنی‌های سرد از ۲۸٪ در بهار به ۳۵٪ در تابستان افزایش یافته، سهم غذا و ساندویچ از ۱۵٪ به ۹٪ کاهش یافته است.
+        </div>
+    </div>
+
+    <!-- ========== اسلاید 4: حوضچه طلایی ========== -->
+    <div class="slide" id="golden-pond">
+        <div class="slide-header">
+            <i class="fas fa-crown"></i>
+            <h2>حوضچه طلایی و ستاره‌ها</h2>
+            <span class="badge">قهرمانان فروش</span>
+        </div>
+        <p style="margin-bottom:16px;color:#3d2c1e;font-weight:500;">
+            این محصولات در تمام ۹ ماه، فارغ از فصل و تغییرات قیمت، تقاضای ثابت و بالایی داشته‌اند.
+            <strong>حوضچه طلایی</strong> کسب‌وکار به این آیتم‌ها وابسته است.
+        </p>
+        <div class="three-col">
+            <div class="highlight-gold">
+                <h4 style="color:#a67c5a;margin-bottom:8px;"><i class="fas fa-star" style="color:#d4a04a;"></i> ستاره‌های بلامنازع</h4>
+                <div class="product-list">
+                    <div class="product-item"><span>☕ لاته</span><span>۳,۱۷۷+ عدد</span></div>
+                    <div class="product-item"><span>🍵 چای سیاه</span><span>۶,۲۸۲+ عدد</span></div>
+                    <div class="product-item"><span>☕ اسپرسو</span><span>۲,۰۶۸+ عدد</span></div>
+                    <div class="product-item"><span>🧊 آیس لاته</span><span>۱,۰۶۹+ عدد</span></div>
+                    <div class="product-item"><span>🍰 کیک سه‌شیر</span><span>۳۳۱+ عدد (۱۴۰۵)</span></div>
+                    <div class="product-item"><span>🍰 تیرامیسو</span><span>۴۲۱+ عدد (۱۴۰۴)</span></div>
+                </div>
+                <p style="margin-top:8px;font-size:0.8rem;color:#6b5b4e;font-weight:500;">میانگین قیمت: ۱.۴۵M → ۲.۹M ریال</p>
+            </div>
+            <div>
+                <h4 style="color:#1a7a3a;margin-bottom:8px;"><i class="fas fa-chart-line"></i> طرح‌های توسعه</h4>
+                <ul style="list-style:none; padding:8px 0; line-height:2.3rem;">
+                    <li>• <strong>لاته:</strong> بسته‌های ترکیبی با دسر <span class="tag tag-info">فروش متقاطع</span></li>
+                    <li>• <strong>چای سیاه:</strong> ارزش‌افزوده با دمنوش‌های جدید <span class="tag tag-warning">تنوع</span></li>
+                    <li>• <strong>کیک سه‌شیر:</strong> افزایش تنوع طعم <span class="tag tag-success">توسعه</span></li>
+                    <li>• <strong>اسپرسو:</strong> کمپین وفاداری مشتری <span class="tag tag-gold">پروموشن</span></li>
+                    <li>• <strong>آیس لاته:</strong> افزایش سایز و تخفیف فصلی <span class="tag tag-info">تابستان</span></li>
+                </ul>
+            </div>
+            <div>
+                <h4 style="color:#a67c5a;margin-bottom:8px;"><i class="fas fa-bullseye"></i> استراتژی</h4>
+                <ul style="list-style:none; padding:8px 0; line-height:2.3rem;">
+                    <li>• <span class="tag tag-success">حفظ کیفیت</span> بدون تغییر</li>
+                    <li>• <span class="tag tag-gold">پروموشن</span> ویژه مشتریان وفادار</li>
+                    <li>• <span class="tag tag-info">بسته‌های</span> ترکیبی با غذا</li>
+                    <li>• <span class="tag tag-warning">توسعه</span> طعم‌های جدید (پسته، زعفران)</li>
+                    <li>• <span class="tag tag-purple">ارزش‌افزوده</span> با سرو ویژه</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== اسلاید 5: کاندیداهای حذف ========== -->
+    <div class="slide" id="blacklist">
+        <div class="slide-header">
+            <i class="fas fa-trash-alt"></i>
+            <h2>کاندیداهای حذف (The Blacklist)</h2>
+            <span class="badge">بر اساس خرداد ۱۴۰۵</span>
+        </div>
+        <p style="margin-bottom:14px;color:#b13e3e;font-weight:500;">
+            محصولاتی که در <strong>خرداد ۱۴۰۵</strong> ضعیف‌ترین عملکرد را داشته‌اند (زیر ۲۰ عدد فروش) و باید با آیتم‌های جدید جایگزین شوند.
+            <span style="color:#6b5b4e;font-weight:400;">(تمرکز بر روی نوشیدنی‌ها - آیتم‌های دسر در این بخش لحاظ نشده‌اند)</span>
+        </p>
+        <div class="two-col">
+            <div class="highlight-red">
+                <h4 style="color:#b13e3e;margin-bottom:8px;"><i class="fas fa-times-circle"></i> کاندیداهای حذف (زیر ۲۰ عدد در خرداد)</h4>
+                <div class="product-list">
+                    <div class="product-item"><span>هات چاکلت چی پف</span><span>۱ عدد</span></div>
+                    <div class="product-item"><span>تویست بادام</span><span>۱ عدد</span></div>
+                    <div class="product-item"><span>هات چاکلت بادام‌زمینی</span><span>۵ عدد</span></div>
+                    <div class="product-item"><span>هات لوتوس</span><span>۶ عدد</span></div>
+                    <div class="product-item"><span>هات چاکلت مارشمالو</span><span>۶ عدد</span></div>
+                    <div class="product-item"><span>شير نارگيل</span><span>۲ عدد</span></div>
+                    <div class="product-item"><span>شيربدون لاکتوز</span><span>۲۰ عدد</span></div>
+                    <div class="product-item"><span>شيک چاکلت بري</span><span>۱۴ عدد</span></div>
+                    <div class="product-item"><span>کروسان بستني</span><span>۱۵ عدد</span></div>
+                    <div class="product-item"><span>آيس کافي پرتقال پشن فروت</span><span>۱۱ عدد</span></div>
+                </div>
+                <p style="margin-top:8px;font-size:0.8rem;color:#6b5b4e;font-weight:500;">این آیتم‌ها کمتر از ۲۰ عدد فروش در خرداد داشته‌اند.</p>
+            </div>
+            <div>
+                <h4 style="color:#b13e3e;margin-bottom:8px;"><i class="fas fa-exclamation-triangle"></i> در آستانه حذف (۲۰-۵۰ عدد)</h4>
+                <div class="product-list">
+                    <div class="product-item"><span>شات عسل</span><span>۲ عدد</span></div>
+                    <div class="product-item"><span>کرم بروله</span><span>۵ عدد</span></div>
+                    <div class="product-item"><span>کوکي پنير و انجير</span><span>۷ عدد</span></div>
+                    <div class="product-item"><span>تارت شليل و هلو</span><span>۵ عدد</span></div>
+                    <div class="product-item"><span>تارت آجيل</span><span>۳ عدد</span></div>
+                    <div class="product-item"><span>شات اسپرسو</span><span>۴ عدد</span></div>
+                    <div class="product-item"><span>ماچا لاته</span><span>۱۹ عدد</span></div>
+                    <div class="product-item"><span>هاني سينامون</span><span>۱۴ عدد</span></div>
+                    <div class="product-item"><span>لاته کارامل کره اي</span><span>۱۶ عدد</span></div>
+                    <div class="product-item"><span>شيرعسل دارچين</span><span>۱۶ عدد</span></div>
+                </div>
+                <p style="margin-top:8px;font-size:0.8rem;color:#6b5b4e;font-weight:500;">این محصولات در آستانه حذف هستند و نیاز به بررسی مجدد دارند.</p>
+            </div>
+        </div>
+        <div class="insight-box">
+            <i class="fas fa-lightbulb"></i>
+            <strong>پیشنهاد:</strong> با حذف ۱۰ آیتم کم‌بازده خرداد، فضای انبار آزاد شده و منابع به سمت محصولات جدید با پتانسیل بالاتر هدایت می‌شود.
+        </div>
+    </div>
+
+    <!-- ========== اسلاید 6: شبیه‌ساز توسعه منو ========== -->
+    <div class="slide" id="menu-dev">
+        <div class="slide-header">
+            <i class="fas fa-code-branch"></i>
+            <h2>شبیه‌ساز توسعه منو</h2>
+            <span class="badge">جایگزینی هوشمند</span>
+        </div>
+        <p style="margin-bottom:16px;font-weight:500;color:#2b3b4a;">
+            آیتم‌های جدید (بر اساس منوی پیشنهادی) قرار است جای خالی محصولات حذف شده را در ماتریس BCG پر کنند.
+            این آیتم‌ها با توجه به ترندهای بازار و نیازهای مشتریان انتخاب شده‌اند.
+        </p>
+        <div class="two-col">
+            <div>
+                <h4 style="color:#1a7a3a;margin-bottom:10px;"><i class="fas fa-plus-circle"></i> آیتم‌های جدید</h4>
+                <div class="menu-card">
+                    <h4>☕ کافئین بار جدید</h4>
+                    <ul>
+                        <li><strong>آمریکانو</strong> <span class="tag tag-success">جایگزین</span></li>
+                        <li><strong>اسپرسو تونیک بامب</strong> <span class="tag tag-info">جدید</span></li>
+                        <li><strong>کلد برو تونیک</strong> <span class="tag tag-info">جدید</span></li>
+                    </ul>
+                </div>
+                <div class="menu-card">
+                    <h4>🍹 نوشیدنی‌های سرد جدید</h4>
+                    <ul>
+                        <li><strong>موهیتو هلو توت‌فرنگی</strong> <span class="tag tag-success">پرطرفدار</span></li>
+                        <li><strong>بری رفشر</strong> <span class="tag tag-info">جدید</span></li>
+                        <li><strong>سودا تروپیکال</strong> <span class="tag tag-info">جدید</span></li>
+                        <li><strong>دتاکس سیب سبز توت‌فرنگی</strong> <span class="tag tag-warning">سلامت‌محور</span></li>
+                    </ul>
+                </div>
+                <div class="menu-card">
+                    <h4>🍵 دمنوش‌های جدید</h4>
+                    <ul>
+                        <li><strong>دمنوش میکس بری</strong> <span class="tag tag-info">جدید</span></li>
+                        <li><strong>دمنوش اقیانوس آبی</strong> <span class="tag tag-info">جدید</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <h4 style="color:#a67c5a;margin-bottom:10px;"><i class="fas fa-chess-board"></i> موقعیت در BCG</h4>
+                <div class="bcg-container" style="flex-direction:column; gap:10px;">
+                    <div class="bcg-quadrant bcg-star" style="width:100%;">
+                        <h4><i class="fas fa-star" style="color:#d4a04a;"></i> ستاره‌ها</h4>
+                        <p>فراپه پسته زعفران · موهیتو هلو</p>
+                        <small>پتانسیل رشد بالا</small>
+                    </div>
+                    <div class="bcg-quadrant bcg-cash" style="width:100%;">
+                        <h4><i class="fas fa-hand-holding-usd"></i> گاوهای شیرده</h4>
+                        <p>آمریکانو · کلد برو تونیک</p>
+                        <small>حاشیه سود بالا</small>
+                    </div>
+                    <div class="bcg-quadrant bcg-question" style="width:100%;">
+                        <h4><i class="fas fa-question-circle"></i> کودکان مسئله‌دار</h4>
+                        <p>دتاکس‌ها · دمنوش‌های جدید</p>
+                        <small>نیاز به آزمون بازار</small>
+                    </div>
+                    <div class="bcg-quadrant bcg-dog" style="width:100%;">
+                        <h4><i class="fas fa-dog"></i> سگ‌ها</h4>
+                        <p>حذف شده‌ها (هات چاکلت چی پف و ...)</p>
+                        <small>جایگزین با محصولات جدید</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="insight-box">
+            <i class="fas fa-sync-alt"></i>
+            <strong>نتیجه شبیه‌سازی:</strong> با جایگزینی ۱۰ آیتم جدید، پیش‌بینی می‌شود فروش نوشیدنی‌ها <strong>۱۸٪</strong> افزایش یابد و سهم محصولات با حاشیه سود بالا به <strong>۵۰٪</strong> برسد.
+        </div>
+    </div>
+
+    <!-- ========== اسلاید 7: منوی پیشنهادی ========== -->
+    <div class="slide" id="menu-proposal">
+        <div class="slide-header">
+            <i class="fas fa-clipboard-list"></i>
+            <h2>منوی پیشنهادی بار</h2>
+            <span class="badge">نسخه بهینه‌شده</span>
+        </div>
+        <p style="margin-bottom:16px;color:#3d2c1e;font-weight:500;">
+            منوی پیشنهادی بر اساس تحلیل داده‌های فروش و حذف آیتم‌های کم‌بازده تهیه شده است.
+            آیتم‌های <span class="tag tag-gold">★ طلایی</span> پرفروش‌ترین، <span class="tag tag-success">★ جدید</span> اضافه‌شده،
+            <span class="tag tag-warning">★ فصلی</span> و <span class="tag tag-info">★ در حال بررسی</span> هستند.
+        </p>
+        <div class="two-col">
+            <div>
+                <div class="menu-card" style="background:#f5f0ea; border-color:#d0c8c0;">
+                    <h4><i class="fas fa-mug-hot"></i> نوشیدنی‌های گرم</h4>
+                    <ul>
+                        <li><strong>اسپرسو</strong> <span class="tag tag-gold">★ طلایی</span></li>
+                        <li><strong>آمریکانو</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>کاپوچینو</strong> <span class="tag tag-gold">★ طلایی</span></li>
+                        <li><strong>لاته</strong> <span class="tag tag-gold">★ طلایی</span></li>
+                        <li><strong>کورتادو</strong></li>
+                        <li><strong>موکا</strong></li>
+                        <li><strong>کارامل ماکیاتو</strong></li>
+                        <li><strong>هات چاکلت</strong></li>
+                        <li><strong>هات پسته</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>بیتروت پامکین</strong> <span class="tag tag-warning">★ فصلی</span></li>
+                        <li><strong>وایت چاکلت</strong></li>
+                        <li><strong>شات سیروپ اضافه</strong> <span class="tag tag-info">★ در حال بررسی</span></li>
+                    </ul>
+                </div>
+                <div class="menu-card" style="background:#f0f7f0; border-color:#b8d9c4;">
+                    <h4><i class="fas fa-ice-cream"></i> نوشیدنی‌های سرد</h4>
+                    <ul>
+                        <li><strong>آیس لاته</strong> <span class="tag tag-gold">★ طلایی</span></li>
+                        <li><strong>آیس کارامل ماکیاتو</strong></li>
+                        <li><strong>آیس موکا</strong></li>
+                        <li><strong>آیس آمریکانو</strong></li>
+                        <li><strong>کلد برو</strong></li>
+                        <li><strong>کلد برو تونیک</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>اسپرسو تونیک بامب</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>فراپاچینو کارامل</strong></li>
+                        <li><strong>فراپه شکلات</strong></li>
+                        <li><strong>فراپه پسته زعفران</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>فراپه افترایت</strong> <span class="tag tag-info">★ در حال بررسی</span></li>
+                        <li><strong>فراپه توت فرنگی انبه</strong></li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <div class="menu-card" style="background:#faf5f0; border-color:#e0d6cc;">
+                    <h4><i class="fas fa-cocktail"></i> ماکتیل &amp; سودا</h4>
+                    <ul>
+                        <li><strong>موهیتو کلاسیک</strong></li>
+                        <li><strong>موهیتو هلو توت‌فرنگی</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>موهیتو رزبری</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>بری رفشر</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>آیس تی هلو پشن فروت</strong></li>
+                        <li><strong>آیس تی لیمو لمون گرس</strong></li>
+                        <li><strong>جینجر کولا</strong> <span class="tag tag-info">★ در حال بررسی</span></li>
+                        <li><strong>تروپیکال وایب</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>سودا بری اسپایسی</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>سودا تروپیکال</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>سودا لیمو</strong> <span class="tag tag-success">★ جدید</span></li>
+                    </ul>
+                </div>
+                <div class="menu-card" style="background:#f5f0fa; border-color:#d5c8e0;">
+                    <h4><i class="fas fa-leaf"></i> دتاکس &amp; دمنوش</h4>
+                    <ul>
+                        <li><strong>دتاکس خیار کرفس لیمو</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>دتاکس سیب سبز توت‌فرنگی لیمو</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>دتاکس آناناس توت‌فرنگی زنجبیل</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>دمنوش میکس بری</strong> <span class="tag tag-success">★ جدید</span></li>
+                        <li><strong>دمنوش اقیانوس آبی</strong> <span class="tag tag-success">★ جدید</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="insight-box" style="margin-top:16px;">
+            <i class="fas fa-check-circle" style="color:#1a7a3a;"></i>
+            <strong>جمع‌بندی منو:</strong> با حذف ۱۰ آیتم کم‌بازده خرداد و اضافه کردن ۱۷ آیتم جدید، سبد نوشیدنی‌ها به سمت <strong>تنوع بیشتر</strong>، <strong>ارزش‌افزوده بالاتر</strong> و <strong>هماهنگی با فصل</strong> شیفت پیدا کرده است.
+        </div>
+    </div>
+
+    <div class="footer-note">
+        <i class="fas fa-database"></i> تحلیل منو کافه · ۱۴۰۴-۱۴۰۵ &nbsp;|&nbsp; تهیه‌شده توسط  هورکا کور &nbsp;|&nbsp; تمام قیمت‌ها به <strong>ریال</strong> می‌باشند
+    </div>
+
+</div>
+
+<script>
+    (function() {
+        // Monthly Value Chart
+        const ctx1 = document.getElementById('monthlyValueChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: ['برج ۳', 'برج ۴', 'برج ۵', 'برج ۶', 'برج ۷', 'برج ۸', 'برج ۹', 'اردیبهشت', 'خرداد'],
+                datasets: [{
+                    label: 'ارزش فروش (میلیارد ریال)',
+                    data: [13.36, 10.25, 12.22, 15.80, 19.65, 24.50, 21.70, 25.63, 30.22],
+                    backgroundColor: ['#b68b6b', '#c9a88c', '#dbbaa0', '#e8ceb8', '#f0ddcc', '#f5e8dd',
+                        '#e8d5c4', '#dcc4b2', '#d0b8a4'
+                    ],
+                    borderRadius: 10,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { callback: (val) => val.toFixed(1) + 'B', font: { weight: '600' } }
+                    }
+                }
+            }
+        });
+
+        // Monthly Qty Chart
+        const ctx2 = document.getElementById('monthlyQtyChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['برج ۳', 'برج ۴', 'برج ۵', 'برج ۶', 'برج ۷', 'برج ۸', 'برج ۹', 'اردیبهشت', 'خرداد'],
+                datasets: [{
+                    label: 'تعداد اقلام',
+                    data: [18642, 14682, 16320, 18274, 17718, 21621, 18527, 14717, 12321],
+                    backgroundColor: ['#b68b6b', '#c9a88c', '#dbbaa0', '#e8ceb8', '#f0ddcc', '#f5e8dd',
+                        '#e8d5c4', '#dcc4b2', '#d0b8a4'
+                    ],
+                    borderRadius: 10,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { font: { weight: '600' } }
+                    }
+                }
+            }
+        });
+
+        // Category Qty Chart
+        const ctx3 = document.getElementById('categoryQtyChart').getContext('2d');
+        new Chart(ctx3, {
+            type: 'doughnut',
+            data: {
+                labels: ['نوشیدنی‌های گرم', 'نوشیدنی‌های سرد', 'کیک و شیرینی', 'غذا و ساندویچ'],
+                datasets: [{
+                    data: [42, 31, 18, 9],
+                    backgroundColor: ['#b68b6b', '#c9a88c', '#dbbaa0', '#e8ceb8'],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { font: { size: 12, weight: '600' }, padding: 16 }
+                    }
+                }
+            }
+        });
+
+        // Category Value Chart
+        const ctx4 = document.getElementById('categoryValueChart').getContext('2d');
+        new Chart(ctx4, {
+            type: 'doughnut',
+            data: {
+                labels: ['نوشیدنی‌های گرم', 'نوشیدنی‌های سرد', 'کیک و شیرینی', 'غذا و ساندویچ'],
+                datasets: [{
+                    data: [38, 28, 24, 10],
+                    backgroundColor: ['#b68b6b', '#c9a88c', '#dbbaa0', '#e8ceb8'],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { font: { size: 12, weight: '600' }, padding: 16 }
+                    }
+                }
+            }
+        });
+    })();
+</script>
+
+</body>
+</html>
